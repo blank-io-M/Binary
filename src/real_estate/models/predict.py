@@ -13,7 +13,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from real_estate.config import FEATURE_COLUMNS, MODEL_PATH, PROCESSED_DIR
+from real_estate.config import FEATURE_COLUMNS, MODEL_PATH, PROCESSED_DIR, READ_COLUMNS
 from real_estate.data.load import clean, load_raw
 
 
@@ -53,7 +53,11 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
 
     artifact = load_artifact()
-    df = load_raw(path=args.input, nrows=args.nrows)
+    df = load_raw(
+        path=args.input,
+        nrows=args.nrows,
+        usecols=lambda column: column in READ_COLUMNS or column == "title",
+    )
     predictions = predict_frame(df, artifact)
 
     result = df.copy()
